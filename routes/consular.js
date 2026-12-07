@@ -2,7 +2,7 @@
 const express = require("express");
 const { db } = require("../db");
 const auth = require("../middleware/auth");
-const { isDate } = require("../lib/dates");
+const { today, isDate } = require("../lib/dates");
 
 const router = express.Router();
 router.use("/cq", auth);
@@ -54,6 +54,54 @@ router.get("/cq/month", async (req, res, next) => {
       holidays: h.rows.map((x) => ({ date: x.date, name: x.name })),
       slots: s.rows.map((x) => ({ date: x.date, period: x.period, capacity: Number(x.capacity), used: Number(x.used) })),
     });
+  } catch (e) {
+    next(e);
+  }
+});
+
+// ---------- ค้นหาผู้ยื่นด้วยเลขบัตรหรือชื่อ ----------
+// ตอบนัดทั้งหมดของคนนั้น และวันแรกที่จองได้อีก (ห่างจากทุกนัดที่ยังไม่ยกเลิกอย่างน้อย 7 วัน)
+function nextFree(dates, from) {
+  let d = from;
+  for (let i = 0; i < 400; i++) {
+    const hit = dates.find((x) => x > addDays(d, -COOLDOWN_DAYS) && x < addDays(d, COOLDOWN_DAYS));
+    if (!hit) return d;
+    d = addDays(hit, COOLDOWN_DAYS);
+  }
+  return d;
+}
+router.get("/cq/search", async (req, res, next) => {
+  try {
+    const raw = str(req.query.q, 100);
+    if (raw.length < 2) return res.status(400).json({ ok: false, error: "short" });
+    const id = cleanId(raw);
+    const r = await db.execute({
+      sql: `SELECT id, date, period, name, idcard, names, status FROM cq_bookings
+            WHERE (? != '' AND idcard LIKE ?) OR name LIKE ? ORDER BY date DESC, id DESC LIMIT 100`,
+      args: [id.length >= 4 ? id : "", "%" + id + "%", "%" + raw + "%"],
+    });
+    const t = today(), people = new Map();
+    r.rows.forEach((x) => {
+      if (!people.has(x.idcard)) people.set(x.idcard, { idcard: x.idcard, name: x.name, bookings: [] });
+      people.get(x.idcard).bookings.push({ id: x.id, date: x.date, period: x.period, status: x.status, names: parseNames(x.names).length });
+    });
+    const out = [...people.values()].slice(0, 20).map((p) => {
+      const active = p.bookings.filter((b) => b.status === "active").map((b) => b.date);
+      // ช่วงที่จองไม่ได้ = 6 วันก่อนและหลังแต่ละนัด เริ่มนับจากวันนี้ ช่วงที่ติดกันรวมเป็นช่วงเดียว
+      const blocked = [];
+      active
+        .filter((d) => addDays(d, COOLDOWN_DAYS - 1) >= t)
+        .sort()
+        .forEach((d) => {
+          let from = addDays(d, 1 - COOLDOWN_DAYS);
+          if (from < t) from = t;
+          const to = addDays(d, COOLDOWN_DAYS - 1), last = blocked[blocked.length - 1];
+          if (last && from <= addDays(last.to, 1)) last.to = to;
+          else blocked.push({ from, to });
+        });
+      return { ...p, next_free: nextFree(active, t), blocked };
+    });
+    res.json({ ok: true, today: t, people: out });
   } catch (e) {
     next(e);
   }
