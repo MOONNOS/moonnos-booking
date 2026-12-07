@@ -143,7 +143,8 @@ function showMain() {
   const head = el("div", "top"), out = el("button", null, "ออกจากระบบ", { type: "button" });
   out.onclick = () => { token = ""; sessionStorage.removeItem("t"); showLogin(); };
   const docs = el("a", "lnk", "ใบเสนอราคา / ใบวางบิล", { href: "/docs" }), nav = el("div", "row");
-  nav.append(docs, out);
+  const cq = el("a", "lnk", "คิวกงสุล", { href: "/cq" });
+  nav.append(cq, docs, out);
   head.append(el("h1", null, "จัดการคิว มูนนอส"), nav);
 
   const add = el("div", "c"), f = el("form", "row");
