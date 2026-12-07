@@ -84,6 +84,9 @@ button:disabled{opacity:.5;cursor:default}
 .nrow{display:flex;gap:6px;margin-bottom:6px}
 .nrow .d{flex:none;min-width:46px}
 .b .row button{min-height:40px}
+.free{font-weight:700;color:var(--ok);margin-top:4px}
+.hist{display:grid;gap:6px;margin-top:4px}
+.hb{display:flex;justify-content:space-between;gap:4px 10px;flex-wrap:wrap;text-align:left;font-weight:500;min-height:42px;padding:6px 10px}
 .tag{display:inline-block;font-size:.8rem;font-weight:600;padding:0 8px;border-radius:99px;background:var(--soft);margin-left:4px}
 
 @media(max-width:560px){.g2{grid-template-columns:1fr}.day{min-height:70px;padding:3px;font-size:.66rem}.day .n{font-size:.85rem}.hn{font-size:.62rem}.q{padding:0 2px}.q::before{content:attr(data-s)}}
@@ -164,8 +167,8 @@ function showMain() {
   out.onclick = () => { token = ""; sessionStorage.removeItem("t"); showLogin(); };
   nav.append(el("a", "lnk", "คิวหน้าเว็บ", { href: "/admin" }), out);
   head.append(el("h1", null, "คิวกงสุล มูนนอส"), nav);
-  const calCard = el("div", "c"), dayCard = el("div", "c");
-  app.append(head, calCard, dayCard);
+  const findCard = el("div", "c"), calCard = el("div", "c"), dayCard = el("div", "c");
+  app.append(head, findCard, calCard, dayCard);
   const t = todayStr();
   ym = t.slice(0, 7);
   sel = t;
@@ -283,8 +286,45 @@ function showMain() {
     if (!r.holiday && !past) dayCard.append(bookingForm(date, r, refresh));
   }
 
+  // ค้นหาผู้ยื่น: ดูนัดทั้งหมด และวันที่จองได้เร็วที่สุดตามกฎ 7 วัน
+  const ff = el("form", "row"), fq = el("input", "grow", null, { type: "search", placeholder: "เลขบัตรประชาชน หรือชื่อผู้ยื่น", maxlength: "100", autocomplete: "off", "aria-label": "ค้นหาผู้ยื่น" });
+  fq.style.width = "auto";
+  ff.append(fq, el("button", "p", "ค้นหา", { type: "submit" }));
+  const fres = el("div");
+  findCard.append(el("h2", null, "ค้นหาผู้ยื่น"), ff, fres);
+  const goDay = (d) => { sel = d; ym = d.slice(0, 7); drawCal(); drawDay(); dayCard.scrollIntoView({ behavior: "smooth", block: "start" }); };
+  ff.onsubmit = async (e) => {
+    e.preventDefault();
+    fres.textContent = "";
+    const q = fq.value.trim();
+    if (q.length < 2) { fres.append(el("p", "m", "พิมพ์อย่างน้อย 2 ตัวอักษร")); return; }
+    let r;
+    try { r = await api("/api/admin/cq/search?q=" + encodeURIComponent(q)); } catch (e2) { return; }
+    if (!r.ok) { fres.append(el("p", "m", "ค้นหาไม่สำเร็จ กรุณาลองใหม่")); return; }
+    if (!r.people.length) { fres.append(el("p", "m", "ไม่พบผู้ยื่นนี้ในระบบ จองได้ทุกวันที่เปิดคิว (นัดที่เลยมาเกิน 30 วันถูกลบไปแล้ว)")); return; }
+    r.people.forEach((p) => fres.append(personCard(p, r.today, goDay)));
+  };
+
   drawCal();
   drawDay();
+}
+
+function personCard(p, today, goDay) {
+  const box = el("div", "b");
+  box.append(el("strong", null, p.name), el("div", "m", "เลขบัตร: " + p.idcard));
+  box.append(el("div", "free", "วันที่จองได้เร็วที่สุด: " + (p.next_free === today ? "วันนี้" : TH(p.next_free))));
+  if (p.blocked.length) box.append(el("div", "m", "ห้ามจองช่วง: " + p.blocked.map((b) => THs(b.from) + " – " + THs(b.to)).join(", ")));
+  box.append(el("div", "m", "นัดทั้งหมด (กดเพื่อเปิดวันนั้น)"));
+  const hist = el("div", "hist");
+  p.bookings.forEach((b) => {
+    const st = b.status !== "active" ? "ยกเลิกแล้ว" : (b.date < today ? "ผ่านไปแล้ว" : "นัดแล้ว") + " · คำร้อง " + b.names + " ชื่อ";
+    const a = el("button", "hb" + (b.status === "active" ? "" : " x"), null, { type: "button" });
+    a.append(el("span", null, TH(b.date) + " · " + PER[b.period].short), el("span", "m", st));
+    a.onclick = () => goDay(b.date);
+    hist.append(a);
+  });
+  box.append(hist);
+  return box;
 }
 
 function bookingCard(b, refresh) {
