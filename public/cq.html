@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>คิวกงสุล มูนนอส</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&family=Trirong:wght@600&display=swap" rel="stylesheet">
+<style>
+/* Moonnos back office : consular queue calendar (same look as /admin) */
+:root{color-scheme:light;--bg:#f6f2ea;--card:#fffcf6;--ink:#14233f;--mut:#5a5f6c;--line:#e3dac7;--soft:#f1e6cc;--acc:#a9802f;--acc2:#c9a14f;--pri:#14233f;--pritx:#fff;--del:#a3261c;--delbg:#fbecea;--field:#fff;
+--hol:#b3261e;--holbg:#fdecea;--holln:#efb7b0;--ok:#2f6b3a;--okbg:#e6f1e4;
+--serif:"Trirong",Georgia,serif;--sans:"Sarabun","Noto Sans Thai",system-ui,sans-serif}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0d1626;--card:#142038;--ink:#efe9dc;--mut:#a7adbb;--line:#27334c;--soft:#2a2416;--acc:#d6b062;--acc2:#d6b062;--pri:#d6b062;--pritx:#14233f;--del:#ff9a8f;--delbg:#3a1d1d;--field:#0f1a2e;
+--hol:#ff9a8f;--holbg:#3a1d1d;--holln:#6b2f2a;--ok:#9fd6a6;--okbg:#1d3324}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);padding:0 14px 32px}
+main{max-width:780px;margin:0 auto;display:grid;gap:14px}
+main>.top:first-child{position:sticky;top:0;z-index:5;background:var(--bg);margin:0 -14px;padding:10px 14px;border-bottom:1px solid var(--line)}
+h1{display:flex;align-items:center;gap:10px;margin:0;font-family:var(--serif);font-weight:600;font-size:1.22rem;line-height:1.3}
+h1::before{content:"";flex:none;width:36px;height:36px;border-radius:50%;background:#fff url(/logo.jpg) center/150% no-repeat;box-shadow:0 0 0 2px var(--bg),0 0 0 3px var(--acc2)}
+h2{font-family:var(--serif);font-weight:600;font-size:1.1rem;margin:0 0 10px;line-height:1.4}
+h3{font-size:1rem;margin:16px 0 6px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px;box-shadow:0 1px 0 rgba(20,35,63,.03),0 6px 18px -12px rgba(20,35,63,.25)}
+main>.c:only-child{margin-top:12vh;padding:24px 20px;border-top:3px solid var(--acc2)}
+main>.c:only-child h1{margin-bottom:16px}
+.m{color:var(--mut);font-size:.92rem}
+input,textarea,select,button,.lnk{font:inherit;font-size:16px;min-height:46px;border-radius:8px;border:1px solid var(--line);padding:8px 12px;background:var(--field);color:var(--ink)}
+input{width:100%}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px var(--soft)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+textarea{min-height:70px;width:100%;resize:vertical}
+button,.lnk{cursor:pointer;font-weight:600;background:var(--card)}
+button:hover,.lnk:hover{border-color:var(--acc2)}
+button:disabled{opacity:.5;cursor:default}
+.lnk{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)}
+.p{background:var(--pri);color:var(--pritx);border-color:var(--pri);box-shadow:inset 0 -3px 0 var(--acc2)}
+.p:hover{border-color:var(--pri);filter:brightness(1.08)}
+.d{color:var(--del);border-color:transparent;background:transparent}
+.d:hover{background:var(--delbg);border-color:var(--del)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.grow{flex:1;min-width:140px}
+.top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.fld{display:grid;gap:4px;margin-bottom:10px}.fld>label{font-weight:600;font-size:.92rem}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.msg{min-height:1.4em;margin:6px 0 0;font-weight:600;color:var(--acc)}
+.msg.err{color:var(--del)}
+
+/* calendar */
+.mh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.mh h2{margin:0;text-align:center;flex:1}
+.mh button{min-width:46px;padding:0 10px;font-size:1.2rem}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.wd{text-align:center;font-size:.8rem;color:var(--mut);font-weight:600}
+.wd:first-child,.wd:last-child{color:var(--hol)}
+.day{min-height:78px;padding:4px 5px;border-radius:6px;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:2px;font-weight:400;font-size:.74rem;line-height:1.3;text-align:left;min-width:0;overflow:hidden}
+.day .n{font-weight:700;font-size:.95rem;line-height:1.2}
+.day.we{background:var(--bg)}
+.day.we .n{color:var(--mut)}
+.day.past{opacity:.55}
+.day.hol{background:var(--holbg);border-color:var(--holln)}
+.day.hol .n,.hn{color:var(--hol)}
+.hn{font-weight:600;font-size:.7rem;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.day.today{box-shadow:inset 0 0 0 2px var(--acc2)}
+.day.sel{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc)}
+.q{border-radius:4px;padding:0 3px;background:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.q::before{content:attr(data-l)}
+.q.full{background:var(--okbg);color:var(--ok);font-weight:600}
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;font-size:.85rem;color:var(--mut)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px;border:1px solid var(--line)}
+
+/* day panel */
+.holbox{padding:12px;border-radius:6px;background:var(--holbg);border:1px solid var(--holln);color:var(--hol);font-weight:600;margin-bottom:10px}
+.slot{display:grid;grid-template-columns:1fr 88px auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.slot b{display:block}
+.b{padding:10px 12px;margin-top:8px;border:1px solid var(--line);border-left:3px solid var(--acc2);border-radius:6px;background:var(--bg);display:grid;gap:2px}
+.b a{color:var(--acc);font-weight:600;text-decoration:none}
+.x{opacity:.55;border-left-color:var(--line)}
+.x>strong{text-decoration:line-through}
+.nl{margin:6px 0 0;padding-left:22px}
+.nl li{padding:2px 0}
+.nl li .d{min-height:34px;padding:0 10px;margin-left:6px}
+.nrow{display:flex;gap:6px;margin-bottom:6px}
+.nrow .d{flex:none;min-width:46px}
+.b .row button{min-height:40px}
+.tag{display:inline-block;font-size:.8rem;font-weight:600;padding:0 8px;border-radius:99px;background:var(--soft);margin-left:4px}
+
+@media(max-width:560px){.g2{grid-template-columns:1fr}.day{min-height:70px;padding:3px;font-size:.66rem}.day .n{font-size:.85rem}.hn{font-size:.62rem}.q{padding:0 2px}.q::before{content:attr(data-s)}}
+@media(min-width:640px){body{padding:0 20px 40px}main>.top:first-child{margin:0 -20px;padding:12px 20px}.c{padding:20px}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const app = document.getElementById("app");
+let token = sessionStorage.getItem("t") || "";
+function el(tag, cls, text, attrs) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  if (attrs) for (const k in attrs) e.setAttribute(k, attrs[k]);
+  return e;
+}
+const p2 = (n) => String(n).padStart(2, "0");
+const todayStr = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Bangkok" });
+const MON = ["มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน", "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"];
+const WD = ["อา", "จ", "อ", "พ", "พฤ", "ศ", "ส"];
+const PER = { am: { short: "เช้า", s: "ช", label: "รอบเช้า 10:00–12:30" }, pm: { short: "บ่าย", s: "บ", label: "รอบบ่าย 13:31–15:30" } };
+const MAX_NAMES = 5;
+const TH = (s) => {
+  const [y, m, d] = s.split("-").map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString("th-TH", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+};
+const THs = (s) => {
+  const [y, m, d] = s.split("-").map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "2-digit" });
+};
+const ERR = {
+  invalid: "ข้อมูลไม่ครบหรือไม่ถูกต้อง",
+  bad_id: "เลขบัตรประชาชนไม่ถูกต้อง (ใส่ตัวเลข 13 หลัก หรือเลขพาสปอร์ต)",
+  holiday: "วันนี้เป็นวันหยุด เปิดคิวหรือจองไม่ได้",
+  closed: "รอบนี้ยังไม่เปิดคิว ให้ใส่จำนวนคิวของรอบก่อน",
+  full: "รอบนี้คิวเต็มแล้ว",
+  has_bookings: "วันนี้มีคนจองอยู่ ต้องยกเลิกคิวทั้งหมดก่อนถึงจะตั้งเป็นวันหยุดได้",
+  too_many_names: "ชื่อคำร้องได้ไม่เกิน 5 ชื่อ",
+};
+async function api(path, opt) {
+  const o = opt || {};
+  const headers = { "Content-Type": "application/json" };
+  if (token) headers.Authorization = "Bearer " + token;
+  const r = await fetch(path, { method: o.method || "GET", headers, body: o.body ? JSON.stringify(o.body) : undefined });
+  if (r.status === 401 && path !== "/api/admin/login") { token = ""; sessionStorage.removeItem("t"); showLogin(); throw new Error("401"); }
+  return r.json();
+}
+function errText(r, date) {
+  if (r.error === "cooldown") {
+    const when = date > r.other ? "จองได้อีกตั้งแต่ " + TH(r.after) : "ต้องเป็นวัน " + TH(r.before) + " หรือก่อนหน้านั้น";
+    return "ผู้ยื่นคนนี้ (" + r.other_name + ") มีนัดวัน " + TH(r.other) + " อยู่แล้ว ต้องห่างกันอย่างน้อย 7 วัน: " + when;
+  }
+  return ERR[r.error] || "บันทึกไม่สำเร็จ กรุณาลองใหม่";
+}
+
+function showLogin() {
+  app.textContent = "";
+  const c = el("div", "c"), f = el("form", "row"), pw = el("input", "grow", null, { type: "password", placeholder: "รหัสผ่านแอดมิน", autocomplete: "current-password", required: "" });
+  const b = el("button", "p", "เข้าสู่ระบบ", { type: "submit" }), m = el("p", "m", "");
+  pw.style.width = "auto";
+  f.append(pw, b);
+  f.onsubmit = async (e) => {
+    e.preventDefault(); m.textContent = "";
+    const r = await api("/api/admin/login", { method: "POST", body: { password: pw.value } });
+    if (r.ok) { token = r.token; sessionStorage.setItem("t", token); showMain(); }
+    else m.textContent = r.error === "too_many" ? "ลองผิดหลายครั้งเกินไป กรุณารอ 15 นาที" : "รหัสผ่านไม่ถูกต้อง";
+  };
+  c.append(el("h1", null, "คิวกงสุล มูนนอส"), f, m);
+  app.append(c);
+}
+
+let ym, sel;
+function showMain() {
+  app.textContent = "";
+  const head = el("div", "top"), nav = el("div", "row"), out = el("button", null, "ออกจากระบบ", { type: "button" });
+  out.onclick = () => { token = ""; sessionStorage.removeItem("t"); showLogin(); };
+  nav.append(el("a", "lnk", "คิวหน้าเว็บ", { href: "/admin" }), out);
+  head.append(el("h1", null, "คิวกงสุล มูนนอส"), nav);
+  const calCard = el("div", "c"), dayCard = el("div", "c");
+  app.append(head, calCard, dayCard);
+  const t = todayStr();
+  ym = t.slice(0, 7);
+  sel = t;
+
+  async function drawCal() {
+    const [y, m] = ym.split("-").map(Number);
+    calCard.textContent = "";
+    const mh = el("div", "mh");
+    const prev = el("button", null, "‹", { type: "button", "aria-label": "เดือนก่อน" });
+    const next = el("button", null, "›", { type: "button", "aria-label": "เดือนถัดไป" });
+    const shift = (d) => { const dt = new Date(y, m - 1 + d, 1); ym = dt.getFullYear() + "-" + p2(dt.getMonth() + 1); drawCal(); };
+    prev.onclick = () => shift(-1); next.onclick = () => shift(1);
+    mh.append(prev, el("h2", null, MON[m - 1] + " " + (y + 543)), next);
+    calCard.append(mh);
+    let r;
+    try { r = await api("/api/admin/cq/month?ym=" + ym); } catch (e) { return; }
+    if (!r.ok) { calCard.append(el("p", "m", "โหลดปฏิทินไม่สำเร็จ")); return; }
+    const hol = {}, sl = {};
+    r.holidays.forEach((h) => (hol[h.date] = h.name));
+    r.slots.forEach((s) => ((sl[s.date] = sl[s.date] || {})[s.period] = s));
+    const grid = el("div", "cal");
+    WD.forEach((w) => grid.append(el("div", "wd", w)));
+    const first = new Date(y, m - 1, 1).getDay(), n = new Date(y, m, 0).getDate(), today = todayStr();
+    for (let i = 0; i < first; i++) grid.append(el("div"));
+    for (let d = 1; d <= n; d++) {
+      const ds = ym + "-" + p2(d), wd = (first + d - 1) % 7;
+      const cls = ["day"];
+      if (wd === 0 || wd === 6) cls.push("we");
+      if (hol[ds]) cls.push("hol");
+      if (ds < today) cls.push("past");
+      if (ds === today) cls.push("today");
+      if (ds === sel) cls.push("sel");
+      const b = el("button", cls.join(" "), null, { type: "button", "aria-label": TH(ds) + (hol[ds] ? " วันหยุด " + hol[ds] : "") });
+      b.append(el("span", "n", String(d)));
+      if (hol[ds]) b.append(el("span", "hn", hol[ds]));
+      ["am", "pm"].forEach((p) => {
+        const s = sl[ds] && sl[ds][p];
+        if (s) b.append(el("span", "q" + (s.capacity > 0 && s.used >= s.capacity ? " full" : ""), s.used + "/" + s.capacity, { "data-l": PER[p].short + " ", "data-s": PER[p].s + " " }));
+      });
+      b.onclick = () => { sel = ds; drawCal(); drawDay(); };
+      grid.append(b);
+    }
+    calCard.append(grid);
+    const lg = el("div", "legend");
+    const item = (bg, bd, t) => { const s = el("span"); const i = el("i"); i.style.background = bg; if (bd) i.style.borderColor = bd; s.append(i, t); return s; };
+    lg.append(item("var(--holbg)", "var(--holln)", "วันหยุดราชการ (เปิดคิวไม่ได้)"), item("var(--soft)", null, "จองแล้ว/จำนวนคิว"), item("var(--okbg)", null, "คิวเต็ม"));
+    calCard.append(lg);
+  }
+
+  async function drawDay() {
+    const date = sel;
+    dayCard.textContent = "";
+    dayCard.append(el("h2", null, TH(date)));
+    let r;
+    try { r = await api("/api/admin/cq/day?date=" + date); } catch (e) { return; }
+    if (date !== sel) return;
+    if (!r.ok) { dayCard.append(el("p", "m", "โหลดข้อมูลวันนี้ไม่สำเร็จ")); return; }
+    const past = date < todayStr();
+    const refresh = () => { drawCal(); drawDay(); };
+
+    // วันหยุด
+    if (r.holiday) {
+      const hb = el("div", "holbox", "วันหยุด: " + r.holiday);
+      dayCard.append(hb, el("p", "m", "วันหยุดเปิดคิวและจองไม่ได้ ถ้ากรมการกงสุลเปิดทำการวันนี้ ให้กดลบวันหยุดออกก่อน"));
+      const del = el("button", "d", "ลบวันหยุดนี้", { type: "button" });
+      del.onclick = async () => {
+        if (!confirm("ลบวันหยุด \"" + r.holiday + "\" ออกจากวัน " + TH(date) + " ?")) return;
+        const x = await api("/api/admin/cq/holidays/" + date, { method: "DELETE" });
+        if (!x.ok) alert(errText(x)); else refresh();
+      };
+      dayCard.append(del);
+    } else {
+      // รอบเช้า / บ่าย
+      dayCard.append(el("p", "m", "ใส่จำนวนคิวของแต่ละรอบแล้วกดบันทึก (ใส่ 0 = ปิดรอบนั้น)"));
+      ["am", "pm"].forEach((p) => {
+        const used = r.bookings.filter((b) => b.period === p && b.status === "active").length;
+        const row = el("div", "slot"), l = el("div");
+        l.append(el("b", null, PER[p].label), el("span", "m", r.slots[p] != null ? "จองแล้ว " + used + " / " + r.slots[p] + " คิว" : "ยังไม่เปิดคิว"));
+        const cap = el("input", null, null, { type: "number", min: "0", max: "100", inputmode: "numeric", value: String(r.slots[p] != null ? r.slots[p] : 5), "aria-label": "จำนวนคิว " + PER[p].label });
+        const sv = el("button", "p", "บันทึก", { type: "submit" });
+        if (past) { cap.disabled = true; sv.disabled = true; }
+        sv.onclick = async () => {
+          const x = await api("/api/admin/cq/slots", { method: "PUT", body: { date, period: p, capacity: Number(cap.value) } });
+          if (!x.ok) alert(x.error === "invalid" ? "ใส่ตัวเลข 0-100" : errText(x)); else refresh();
+        };
+        row.append(l, cap, sv);
+        dayCard.append(row);
+      });
+      // ตั้งเป็นวันหยุดพิเศษ
+      const hd = el("details");
+      hd.append(el("summary", "m", "ตั้งวันนี้เป็นวันหยุดพิเศษ"));
+      const hf = el("form", "row"), hn = el("input", "grow", null, { placeholder: "ชื่อวันหยุด เช่น วันพืชมงคล", maxlength: "120", required: "" });
+      hn.style.width = "auto";
+      hf.append(hn, el("button", "d", "ตั้งเป็นวันหยุด", { type: "submit" }));
+      hf.onsubmit = async (e) => {
+        e.preventDefault();
+        const x = await api("/api/admin/cq/holidays", { method: "POST", body: { date, name: hn.value } });
+        if (!x.ok) alert(errText(x)); else refresh();
+      };
+      hd.append(hf);
+      hd.style.marginTop = "10px";
+      dayCard.append(hd);
+    }
+
+    // รายชื่อผู้ยื่น
+    ["am", "pm"].forEach((p) => {
+      const list = r.bookings.filter((b) => b.period === p);
+      if (!list.length) return;
+      dayCard.append(el("h3", null, PER[p].label + " (" + list.filter((b) => b.status === "active").length + " คน)"));
+      list.forEach((b) => dayCard.append(bookingCard(b, refresh)));
+    });
+    if (!r.bookings.length && !r.holiday) dayCard.append(el("p", "m", "วันนี้ยังไม่มีผู้ยื่น"));
+
+    // ฟอร์มจองใหม่
+    if (!r.holiday && !past) dayCard.append(bookingForm(date, r, refresh));
+  }
+
+  drawCal();
+  drawDay();
+}
+
+function bookingCard(b, refresh) {
+  const box = el("div", "b" + (b.status === "active" ? "" : " x"));
+  const nm = el("strong", null, b.name);
+  box.append(nm, el("div", "m", "เลขบัตร: " + b.idcard));
+  if (b.phone) box.append(el("a", null, b.phone, { href: "tel:" + b.phone }));
+  if (b.note) box.append(el("div", "m", "หมายเหตุ: " + b.note));
+  const names = b.names.slice();
+  const head = el("div", null, "ชื่อคำร้องรับรองกงสุล ");
+  head.style.fontWeight = "600"; head.style.marginTop = "6px";
+  head.append(el("span", "tag", names.length + " / " + MAX_NAMES));
+  box.append(head);
+  const save = async (next) => {
+    const x = await api("/api/admin/cq/bookings/" + b.id, { method: "PUT", body: { names: next } });
+    if (!x.ok) alert(errText(x)); else refresh();
+  };
+  if (names.length) {
+    const ol = el("ol", "nl");
+    names.forEach((n, i) => {
+      const li = el("li", null, n);
+      if (b.status === "active") {
+        const rm = el("button", "d", "ลบ", { type: "button", "aria-label": "ลบชื่อ " + n });
+        rm.onclick = () => { if (confirm("ลบชื่อคำร้อง \"" + n + "\" ?")) save(names.filter((_, j) => j !== i)); };
+        li.append(rm);
+      }
+      ol.append(li);
+    });
+    box.append(ol);
+  } else box.append(el("div", "m", "ยังไม่มีชื่อคำร้อง"));
+  if (b.status === "active") {
+    if (names.length < MAX_NAMES) {
+      const f = el("form", "row"), inp = el("input", "grow", null, { placeholder: "เพิ่มชื่อคำร้อง", maxlength: "200", required: "" });
+      inp.style.width = "auto";
+      f.append(inp, el("button", null, "+ เพิ่ม", { type: "submit" }));
+      f.onsubmit = (e) => { e.preventDefault(); save(names.concat(inp.value.trim()).filter(Boolean)); };
+      f.style.marginTop = "6px";
+      box.append(f);
+    } else box.append(el("div", "m", "ครบ 5 ชื่อแล้ว"));
+    const c = el("button", "d", "ยกเลิกคิว", { type: "button" });
+    c.style.justifySelf = "start"; c.style.marginTop = "6px";
+    c.onclick = async () => {
+      if (!confirm("ยกเลิกคิวของ " + b.name + " ?")) return;
+      await api("/api/admin/cq/bookings/" + b.id + "/cancel", { method: "POST" });
+      refresh();
+    };
+    box.append(c);
+  } else box.append(el("div", "m", "ยกเลิกแล้ว"));
+  return box;
+}
+
+function bookingForm(date, r, refresh) {
+  const f = el("form");
+  f.append(el("h3", null, "จองคิวให้ลูกค้า"));
+  const fld = (label, node) => { const d = el("div", "fld"); d.append(el("label", null, label), node); return d; };
+  const per = el("select");
+  ["am", "pm"].forEach((p) => {
+    const used = r.bookings.filter((b) => b.period === p && b.status === "active").length, cap = r.slots[p];
+    const o = new Option(PER[p].label + (cap == null ? " (ยังไม่เปิด)" : " (ว่าง " + Math.max(cap - used, 0) + ")"), p);
+    if (cap == null || used >= cap) o.disabled = true;
+    per.append(o);
+  });
+  const firstOk = [...per.options].find((o) => !o.disabled);
+  if (firstOk) per.value = firstOk.value;
+  const name = el("input", null, null, { maxlength: "200", required: "", autocomplete: "off" });
+  const idc = el("input", null, null, { maxlength: "25", required: "", inputmode: "numeric", autocomplete: "off", placeholder: "13 หลัก (หรือเลขพาสปอร์ต)" });
+  const phone = el("input", null, null, { type: "tel", maxlength: "40", autocomplete: "off" });
+  const note = el("textarea", null, null, { maxlength: "500" });
+  const g = el("div", "g2");
+  g.append(fld("ชื่อผู้ยื่น", name), fld("เลขบัตรประชาชน", idc), fld("เบอร์โทร (ไม่บังคับ)", phone), fld("รอบ", per));
+  f.append(g);
+
+  // ชื่อคำร้อง 0-5 ชื่อ (ใส่ทีหลังได้)
+  const nw = el("div", "fld"), nlist = el("div"), addBtn = el("button", null, "+ เพิ่มชื่อคำร้อง", { type: "button" });
+  nw.append(el("label", null, "ชื่อคำร้องรับรองกงสุล (ไม่เกิน 5 ชื่อ ใส่ทีหลังได้)"), nlist, addBtn);
+  const sync = () => { addBtn.disabled = nlist.children.length >= MAX_NAMES; };
+  const addRow = () => {
+    if (nlist.children.length >= MAX_NAMES) return;
+    const row = el("div", "nrow"), inp = el("input", null, null, { maxlength: "200", placeholder: "ชื่อคำร้องที่ " + (nlist.children.length + 1) });
+    const rm = el("button", "d", "−", { type: "button", "aria-label": "เอาช่องนี้ออก" });
+    rm.onclick = () => { row.remove(); sync(); };
+    row.append(inp, rm);
+    nlist.append(row);
+    sync();
+    return inp;
+  };
+  addBtn.onclick = () => { const i = addRow(); if (i) i.focus(); };
+  addRow();
+  f.append(nw, fld("หมายเหตุ (ไม่บังคับ)", note));
+  const sb = el("button", "p", "บันทึกการจอง", { type: "submit" }), msg = el("p", "msg");
+  if (!firstOk) { sb.disabled = true; msg.textContent = "ยังไม่มีรอบที่ว่าง ให้เปิดคิวด้านบนก่อน"; }
+  f.append(sb, msg);
+  f.onsubmit = async (e) => {
+    e.preventDefault();
+    msg.className = "msg"; msg.textContent = "";
+    const names = [...nlist.querySelectorAll("input")].map((i) => i.value.trim()).filter(Boolean);
+    const id = idc.value.replace(/[\s-]/g, "");
+    if (/^\d+$/.test(id) && id.length !== 13) { msg.className = "msg err"; msg.textContent = "เลขบัตรประชาชนต้องมี 13 หลัก"; return; }
+    sb.disabled = true;
+    const x = await api("/api/admin/cq/bookings", { method: "POST", body: { date, period: per.value, name: name.value, idcard: id, phone: phone.value, note: note.value, names } });
+    sb.disabled = false;
+    if (!x.ok) { msg.className = "msg err"; msg.textContent = errText(x, date); return; }
+    refresh();
+  };
+  return f;
+}
+
+if (token) showMain(); else showLogin();
+</script>
+</body>
+</html>
