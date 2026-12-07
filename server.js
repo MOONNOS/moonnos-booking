@@ -7,6 +7,7 @@ const { fmtDay } = require("./lib/dates");
 const bookingRoutes = require("./routes/booking");
 const adminRoutes = require("./routes/admin");
 const docsRoutes = require("./routes/docs");
+const consularRoutes = require("./routes/consular");
 
 if (!process.env.ADMIN_PASSWORD || !process.env.JWT_SECRET) {
   console.error("ต้องตั้งค่า ADMIN_PASSWORD และ JWT_SECRET ก่อนเริ่มเซิร์ฟเวอร์");
@@ -29,6 +30,7 @@ app.get("/api/health", (req, res) => res.json({ ok: true }));
 app.use("/api/booking", bookingRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/admin", docsRoutes);
+app.use("/api/admin", consularRoutes);
 
 app.get("/admin", (req, res) => {
   res.set("X-Robots-Tag", "noindex");
@@ -41,6 +43,10 @@ app.get("/docs", (req, res) => {
 app.get("/doc", (req, res) => {
   res.set("X-Robots-Tag", "noindex");
   res.sendFile(path.join(__dirname, "public", "doc.html"));
+});
+app.get("/cq", (req, res) => {
+  res.set("X-Robots-Tag", "noindex");
+  res.sendFile(path.join(__dirname, "public", "cq.html"));
 });
 app.get("/logo.jpg", (req, res) => {
   res.sendFile(path.join(__dirname, "public", "logo.jpg"));
@@ -64,10 +70,14 @@ async function cleanupOld() {
       [
         { sql: "DELETE FROM bookings WHERE date < ?", args: [cutoff] },
         { sql: "DELETE FROM slots WHERE date < ?", args: [cutoff] },
+        // คิวกงสุล (มีเลขบัตรประชาชน) ลบเมื่อเลยวันนัดเกิน 30 วันเหมือนกัน
+        { sql: "DELETE FROM cq_bookings WHERE date < ?", args: [cutoff] },
+        { sql: "DELETE FROM cq_slots WHERE date < ?", args: [cutoff] },
       ],
       "write"
     );
     if (r[0].rowsAffected) console.log("[cleanup] ลบการจองเก่า " + r[0].rowsAffected + " รายการ (ก่อนวันที่ " + cutoff + ")");
+    if (r[2].rowsAffected) console.log("[cleanup] ลบคิวกงสุลเก่า " + r[2].rowsAffected + " รายการ (ก่อนวันที่ " + cutoff + ")");
   } catch (err) {
     console.error("[cleanup] ลบข้อมูลเก่าไม่สำเร็จ:", err);
   }
